@@ -1,4 +1,4 @@
-// A GPS for whoever has bought one from a passenger (dealer.js). With a passenger in the cab it leads to where they want to go, and with an empty one to where the driver has put a pin
+// A GPS for whoever has bought one from a passenger (dealer.js). With a passenger in the cab it leads to where they want to go, and with an empty one to whoever has called by phone (calls.js), or to where the driver has put a pin
 // on the paper map. It goes by the same streets as the passengers' own directions (way.js), and by the same signs. The device is
 // cab/gps.js, fetched by own.js for those who have one. Whoever has none and asks the way gets only the next turn of it, on a sign, for one ride: see Lead.
 import { called } from './way.js';
@@ -23,11 +23,16 @@ export class Gps {
   }
   /** Where it leads to, or null. */
   get dest() {
-    return this.g.fares.ride?.dest ?? this.goal;
+    return this.g.fares.ride?.dest ?? this.call ?? this.goal;
+  }
+  /** Where somebody waits who has called by phone. */
+  get call() {
+    const { ride, calls } = this.g.fares;
+    return (!ride && calls?.trip?.at) || null;
   }
   /** Whether the driver may choose. */
   get free() {
-    return !this.g.fares.ride;
+    return !this.g.fares.ride && !this.call;
   }
   /** What it shows: 'sky', 'calc', 'way', 'there' or 'idle'. */
   get shows() {
@@ -85,14 +90,14 @@ export class Gps {
     this.travel = car.travel;
     if (old && !w.kept && !old.back && this.busy <= 0) this.strays++, (this.again = true), (this.busy = CALC);
     if (fares.ride) this.there = !w.turns.length && !w.back && w.dist < NEAR ? 1 : 0;
-    else if (Math.hypot(dest.x - car.x, dest.z - car.z) < THERE) this.clear(), (this.there = 8);
+    else if (Math.hypot(dest.x - car.x, dest.z - car.z) < THERE) dest === this.goal && this.clear(), (this.there = 8);
   }
   /** The driver taps a place on the map: a promise of whether there is a street to go to. */
   async set(x, z, reach = 0) {
-    const { nav, pieces, fares, car, record } = this.g, mine = (this.asked = {}), at = () => nav.nearest(x, z, Math.min(Math.max(reach, REACH), MOST), (e) => e.main && e.cls < 6 && !nav.shut.has(e));
+    const { nav, pieces, car, record } = this.g, mine = (this.asked = {}), at = () => nav.nearest(x, z, Math.min(Math.max(reach, REACH), MOST), (e) => e.main && e.cls < 6 && !nav.shut.has(e));
     await pieces?.hold('gps', pieces.along({ x, z })).catch(() => {}); // the streets there have to come first
     if (mine !== this.asked) return true;
-    const hit = !fares.ride && at();
+    const hit = this.free && at();
     if (!hit) return this.clear(), false;
     const name = nav.names[hit.e.name], goal = { x: hit.x, z: hit.z, px: x, pz: z, e: hit.e, s: hit.s, en: '', street: name?.[0] ? called(name)[0] : '' };
     void pieces?.hold('gps', pieces.along(goal, this.ways.plan(car, goal)?.legs)).catch(() => {});

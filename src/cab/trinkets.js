@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LOGO, logo } from '../actors/brand.js';
 import { inSteps } from '../breathe.js';
-import { bought, PIECES } from '../game/bought.js';
+import { APP, bought, PIECES } from '../game/bought.js';
 import { driver } from '../game/driver.js';
 import { SMALL } from '../level.js';
 import { sheet } from '../side.js';
@@ -238,8 +238,29 @@ function pos() {
   return all;
 }
 
+/** The phone with the app that calls the driver to a passenger (game/calls.js), on its holder. It has no maker's name, and its screen is brighter while it rings. */
+function phone() {
+  const all = new THREE.Group(), { g, t } = canvas(256, 512), { w, h } = PHONE, deep = 0.009;
+  g.fillStyle = '#f2c418', g.fillRect(0, 0, 256, 512);
+  g.fillStyle = '#17181b', g.fillRect(0, 0, 256, 118), g.fillRect(0, 430, 256, 82);
+  g.textAlign = 'center', g.fillStyle = '#fff', g.font = '800 44px Arial', g.fillText(APP, 128, 84, 236);
+  // a cab from the front, and the waves of a call over it
+  g.fillStyle = '#17181b', g.beginPath(), g.roundRect(66, 272, 124, 74, 16), g.fill(), g.beginPath(), g.roundRect(84, 232, 88, 62, 16), g.fill(), g.fillRect(74, 334, 26, 32), g.fillRect(156, 334, 26, 32), g.fillRect(106, 212, 44, 16);
+  g.fillStyle = '#f2c418', g.beginPath(), g.roundRect(94, 242, 68, 30, 7), g.fill(), g.beginPath(), g.arc(86, 308, 10, 0, 7), g.arc(170, 308, 10, 0, 7), g.fill();
+  (g.strokeStyle = '#17181b'), (g.lineWidth = 9), (g.lineCap = 'round');
+  for (const r of [26, 46]) g.beginPath(), g.arc(128, 204, r, -2.3, -0.84), g.stroke();
+  g.fillStyle = '#fff', g.font = '700 30px Arial', g.fillText('Σε αναμονή', 128, 482, 220);
+  const dark = stuff({ color: 0x15171a, roughness: 0.4 }), face = stuff({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.18, roughness: 0.25 });
+  mesh(rbox(w, h, deep, 0.004).translate(0, h / 2 + 0.012, 0), dark, all);
+  mesh(panel(w - 0.006, h - 0.006, 0.006).translate(0, h / 2 + 0.012, deep / 2 + 0.0004), face, all, false);
+  mesh(rbox(w * 0.7, 0.016, 0.022, 0.004).translate(0, 0.008, 0), dark, all); // what it stands in
+  all.userData.face = face;
+  return all;
+}
+
 // ---------------------------------------------------------------- where it goes
 /** x: ahead, y: up, z: to the right of the middle of the cab; turn: towards the driver, lean: back. up: on a phone held upright, which sees less to the right. */
+const PHONE = { w: 0.072, h: 0.15 };
 const BEHIND = { at: [0.705, 1.03, 0.025], turn: 0.2, lean: 0.05 }; // stuck behind the taximeter, next to the magnet
 const OVER = { by: [0.075, 0.017, 0.075], turn: 0.25 }; // on the back of the taximeter, wherever that is, so that one sees it over that
 const PLACE = {
@@ -252,6 +273,7 @@ const PLACE = {
   scent: { at: [0.725, 0.903, 0.235], turn: 0.4, up: OVER }, // there as well
   aside: { at: [0.735, 0.903, 0.45], turn: 0.55, up: OVER }, // with one of those two there
   pos: { at: [0.715, 0.9, 0.36], turn: 0.5, lean: 0.3, up: { at: [0.73, 0.965, -0.06], turn: 0.2, lean: 0.1 } }, // to the right of the dog, where a passenger in front or behind can reach it
+  phone: { at: [0.7, 0.905, 0.135], turn: 0.42, lean: 0.22, up: { at: [0.75, 0.975, 0.045], turn: 0.25, lean: 0.1 } }, // between the taximeter and the dog, where the driver reaches it
   last: { ...OVER, up: { at: [0.725, 0.903, 0.235], turn: 0.4 } }, // and with both, as further right one would have to look for it. On a phone the potato is up there already
 };
 
@@ -264,7 +286,7 @@ export class Trinkets {
   }
   /** Makes one of them and hands it to the card. It is seen once `update` says so. */
   async make(id) {
-    const { cabin } = this, thing = id === 'dog' ? await inSteps(dog()) : { tree, magnet, nuts, potato, scent, pos }[id](cabin.mat), g = new THREE.Group();
+    const { cabin } = this, thing = id === 'dog' ? await inSteps(dog()) : { tree, magnet, nuts, potato, scent, pos, phone }[id](cabin.mat), g = new THREE.Group();
     g.add(thing);
     this.put(id, g);
     thing.visible = false;
@@ -280,15 +302,26 @@ export class Trinkets {
     if (id === 'magnet') g.position.set(mx + 0.0065 * size, my + 0.0555 * size, mz);
     else if (id === 'nuts') g.position.set(...(place === BEHIND ? [mx + 0.045, my + 0.078 * size, mz + 0.08] : places.nuts ?? place.at));
     else if (place.by) g.position.set(mx + x, my + y * size, mz + z);
-    else g.position.set(x, y + (id === 'dog' || id === 'potato' || id === 'scent' || id === 'pos' ? rise(x, z, pad) : 0), z);
+    else g.position.set(x, y + (id === 'dog' || id === 'potato' || id === 'scent' || id === 'pos' || id === 'phone' ? rise(x, z, pad) : 0), z);
     g.userData.turn = FACE - turn + (id === 'dog' ? -Math.PI / 2 : 0); // it looks where the others have their right side
     g.children[0].rotation.set(-lean, g.userData.turn, 0, 'YXZ');
   }
-  update(dt, car, has) {
+  /** Whether a press there hits the phone. x, y: from -1 to 1, u, v: how far around it still counts. */
+  at(x, y, [u, v]) {
+    const it = this.made.phone?.children[0], { camera } = this.cabin;
+    if (!it?.visible) return false;
+    const spots = [-1, 1].flatMap((i) => [0.012, 0.012 + PHONE.h].map((up) => new THREE.Vector3((i * PHONE.w) / 2, up, 0).applyMatrix4(it.matrixWorld).applyMatrix4(camera.matrixWorldInverse)));
+    if (spots.some((p) => p.z > -0.05)) return false; // behind the driver
+    const all = spots.map((p) => p.applyMatrix4(camera.projectionMatrix)), xs = all.map((p) => p.x), ys = all.map((p) => p.y);
+    return x > Math.min(...xs) - u && x < Math.max(...xs) + u && y > Math.min(...ys) - v && y < Math.max(...ys) + v;
+  }
+  /** rings: the phone does. */
+  update(dt, car, has, rings = false) {
     const { tree, magnet, dog, nuts, potato } = this.made, d = Math.min(dt, 0.033), { swing: S, nod: N, cabin } = this, { accel, lateral } = car;
     const up = cabin.camera.aspect < 1, pet = has.has('dog'), spud = has.has('potato'), turned = up !== this.up || pet !== this.dog || spud !== this.spud || this.pad !== cabin.pad;
     (this.up = up), (this.dog = pet), (this.spud = spud), (this.pad = cabin.pad);
     for (const [id, g] of Object.entries(this.made)) (g.children[0].visible = has.has(id)), turned && this.put(id, g);
+    if (this.made.phone) this.made.phone.children[0].userData.face.emissiveIntensity = rings ? 0.55 + 0.35 * Math.sin((this.rung = (this.rung ?? 0) + dt) * 14) : 0.18;
     if (tree) {
       // lighter than the beads next to it: it swings faster, and turns on its string
       const { a, b } = cabin.swing;

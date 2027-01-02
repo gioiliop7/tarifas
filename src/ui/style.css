@@ -848,7 +848,39 @@ body:not(.touch) .thumbs { display: none; }
 .receipt .onward + .share:hover { background: #0000000f; }
 .touch .receipt .onward + .share { position: static; }
 /* thumbs */
-body:not(.gps) .with-gps { display: none !important; }
+body:not(.gps) .with-gps, body:not(.phoned) .with-phone { display: none !important; }
+/* ---------------------------------------------------------------- the phone that calls the driver to a passenger (phone.js) */
+.phone { position: absolute; right: 26px; top: 50%; width: 190px; translate: 240px -50%; visibility: hidden; transition: translate .35s cubic-bezier(.2,.8,.2,1), visibility 0s .35s; background: #fff; color: #17181b; border: 7px solid #17181b; border-radius: 24px; overflow: hidden; text-align: center; font: 500 14px/1.35 var(--game); box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+.playing .phone.on { translate: 0 -50%; visibility: visible; transition-delay: 0s; }
+.phone h3 { margin: 0; padding: 7px 10px 9px; background: #17181b; color: var(--cab); font: 700 16px/1.2 var(--game); }
+.phone section { padding: 14px 14px 12px; }
+.phone p { margin: 0; text-wrap: balance; }
+.phone strong { display: block; margin: 3px 0 1px; font: 700 32px/1.1 var(--game); font-variant-numeric: tabular-nums; }
+.phone strong.late { color: #a02c22; }
+.phone small { display: block; font-size: 12.5px; }
+.phone small + p, .phone strong + p, .phone section i + p { margin-top: 10px; }
+.phone section i { display: block; height: 7px; margin-top: 7px; border-radius: 4px; background: linear-gradient(90deg, #2f9a48 var(--trust), #d9dbde var(--trust)); }
+.phone footer { display: grid; }
+.phone footer button { min-height: 42px; border: 0; border-top: 1px solid #d9dbde; background: none; color: inherit; font: 600 14px/1.25 var(--game); padding: 9px 12px; cursor: pointer; }
+.phone footer button:hover:not(:disabled) { background: #f0f1f2; }
+.phone footer button:disabled { color: #6c7076; background: #eceeef; cursor: default; }
+.phone kbd { margin-right: 8px; }
+.phone[data-is="ring"] { border-color: var(--cab); }
+.phone[data-is="ring"] h3 { background: var(--cab); color: #17181b; }
+.touch .phone { right: 14px; top: 62px; width: 180px; border-width: 5px; border-radius: 18px; /* it ends above the pedals */ translate: 240px 0; font-size: 13px; }
+.touch .playing .phone.on { translate: 0 0; }
+.touch .phone kbd { display: none; }
+.touch .phone h3 { padding: 3px 8px 6px; font-size: 14px; }
+.touch .phone section { padding: 7px 8px; }
+.touch .phone strong { margin: 0; font-size: 22px; }
+.touch .phone small + p, .touch .phone strong + p, .touch .phone section i + p { margin-top: 4px; }
+.touch .phone[data-is="open"] { width: 216px; }
+.touch .phone[data-is="open"] section { font-size: 12px; }
+.touch .phone[data-is="open"] footer { grid-auto-flow: column; }
+.touch .phone[data-is="open"] footer button { padding: 5px 7px; font-size: 12.5px; }
+.touch .phone[data-is="busy"] footer { display: none; }
+.touch .playing:has(.phone.on) :is(.toast, .keys) { right: 206px; }
+@media (orientation: portrait) { .touch .phone { top: 168px; } } /* under the sign */
 .no-talk, .plain .with-talk { display: none !important; } /* what there is only for those who talk to the passengers, and only for those who do not */
 .plain .no-talk { display: inline !important; }
 .plain li.no-talk { display: block !important; }

@@ -9,9 +9,10 @@ import { Menu } from './menu.js';
 import { livelier } from './livelier.js';
 import { newer } from './newer.js';
 import { Options } from './options.js';
+import { Phone } from './phone.js';
 import { TOUCH, hold } from './touch.js';
 import { SYSTEM, leave } from './where.js';
-import { PRICES, bought } from '../game/bought.js';
+import { APP, PRICES, bought } from '../game/bought.js';
 import { signed } from '../game/doors.js';
 import { PAGE } from '../game/follow.js';
 import { brief } from '../game/onair.js';
@@ -209,6 +210,11 @@ export class Hud {
   runs(gone) {
     this.ch.style.setProperty('--gone', gone.toFixed(3));
   }
+  /** What is on the phone, or null: see ui/phone.js. */
+  phone(s) {
+    if (!s && !this.ph) return;
+    (this.ph ??= new Phone(this.root, { press: () => this.onPhone?.(), turn: () => this.onCalls?.() })).show(s);
+  }
   /** The blue street plate, shown when you turn into a street. */
   street(name) {
     if (name === this.on) return;
@@ -389,8 +395,8 @@ export class Hud {
     const row = (a, b) => `<div><span>${a}</span><span>${b}</span></div>`;
     const { story } = r, x = (n) => '×' + n.toFixed(1).replace('.', ',');
     this.rc.innerHTML = `<span class="shut"><button aria-label="Κλείσιμο">×</button></span><section><h2>ΑΠΟΔΕΙΞΗ</h2><p>${esc(r.to)}</p><hr>
-      ${row(r.tour ? 'Κούρσα, χωρίς τις βόλτες' : 'Κούρσα', euro(r.fare - (r.rig || 0)))}${r.rig ? row('Πειραγμένο ταξίμετρο', euro(r.rig)) : ''}${r.tip ? row('Τιπ', euro(r.tip)) : ''}${r.proper ? row('Ούτε πεζοδρόμιο ούτε ανάποδα', euro(r.proper)) : ''}${r.extra ? row('Παζάρι', euro(r.extra)) : ''}${story?.sum ? row(`Κουβέντα ${x(story.times)}<br>${story.fits ? `+${x(story.fits).slice(1)} γιατί ταίριαζε` : 'στο σύνολο'}`, euro(story.sum)) : story?.mean ? row('Προσβλητική κουβέντα', '×0') : ''}${r.short ? row(r.lied ? '«Χάλασε το μηχάνημα»' : 'Δεν έχετε POS', '−' + euro(r.short)) : ''}${r.fee ? row('Προμήθεια POS', '−' + euro(r.fee)) : ''}${r.worn ? row('Χτυπημένο ταξί', '−' + euro(r.worn)) : ''}${r.cut ? row('Ρωτήσατε τον δρόμο', '−' + euro(r.cut)) : ''}${r.bumps ? row('Τρακαρίσματα', '−' + euro(r.bumps)) : ''}${r.half ? row('Οι οδηγίες', '−' + euro(r.half)) : ''}${r.swap ? row(SWAP.what, '−' + euro(r.swap)) : ''}
-      <div class="total"><span>ΣΥΝΟΛΟ</span><span>${euro(r.fare + r.tip + (r.proper || 0) + (r.extra || 0) + (story?.sum || 0) - (r.worn || 0) - r.cut - (r.bumps || 0) - r.half - (r.swap || 0) - (r.fee || 0) - (r.short || 0))}</span></div>${r.swap ? SWAP.seen.map(([a, b]) => row(a, b)).join('') : ''}
+      ${row(r.tour ? 'Κούρσα, χωρίς τις βόλτες' : 'Κούρσα', euro(r.fare - (r.rig || 0)))}${r.rig ? row('Πειραγμένο ταξίμετρο', euro(r.rig)) : ''}${r.tip ? row('Τιπ', euro(r.tip)) : ''}${r.proper ? row('Ούτε πεζοδρόμιο ούτε ανάποδα', euro(r.proper)) : ''}${r.extra ? row('Παζάρι', euro(r.extra)) : ''}${r.app ? row(`Κλήση ${APP}`, euro(r.app)) : ''}${story?.sum ? row(`Κουβέντα ${x(story.times)}<br>${story.fits ? `+${x(story.fits).slice(1)} γιατί ταίριαζε` : 'στο σύνολο'}`, euro(story.sum)) : story?.mean ? row('Προσβλητική κουβέντα', '×0') : ''}${r.short ? row(r.lied ? '«Χάλασε το μηχάνημα»' : 'Δεν έχετε POS', '−' + euro(r.short)) : ''}${r.fee ? row('Προμήθεια POS', '−' + euro(r.fee)) : ''}${r.worn ? row('Χτυπημένο ταξί', '−' + euro(r.worn)) : ''}${r.cut ? row('Ρωτήσατε τον δρόμο', '−' + euro(r.cut)) : ''}${r.bumps ? row('Τρακαρίσματα', '−' + euro(r.bumps)) : ''}${r.half ? row('Οι οδηγίες', '−' + euro(r.half)) : ''}${r.swap ? row(SWAP.what, '−' + euro(r.swap)) : ''}
+      <div class="total"><span>ΣΥΝΟΛΟ</span><span>${euro(r.fare + r.tip + (r.proper || 0) + (r.extra || 0) + (r.app || 0) + (story?.sum || 0) - (r.worn || 0) - r.cut - (r.bumps || 0) - r.half - (r.swap || 0) - (r.fee || 0) - (r.short || 0))}</span></div>${r.swap ? SWAP.seen.map(([a, b]) => row(a, b)).join('') : ''}
       <p class="stars" aria-label="${r.stars} στα 5">${'★'.repeat(Math.floor(r.stars))}${r.stars % 1 ? '<span>★</span>' : ''}</p></section><section>
       ${r.rank ? `<p class="rank"><b>${r.rank.el}</b><br>${r.rank.what}</p>` : ''}${story?.el ? `<div class="tale"><b>«${esc(story.el)}»</b>${story.remark ? `<i>${esc(story.remark)}</i>` : ''}</div>` : r.remark ? `<div class="tale"><b>«${esc(r.remark)}»</b></div>` : ''}
       ${!r.rank && r.next?.fares === 1 ? `<p class="next">Μία καλή κούρσα ακόμη για «${r.next.el}»</p>` : ''}${r.deal ? `<p class="charge deal">Δύο ώρες στο τιμόνι. Πάσο ${r.deal.days} ημερών για εσάς: <b>${r.deal.price}</b> αντί για ${r.deal.was}. <button>${cap('lb', 'Enter')}Δείτε το</button></p>` : r.pass ? `<p class="charge">${r.tasted ? 'Η πρώτη κουβέντα ήταν κερασμένη.' : 'Η κουβέντα χρεώνεται χωριστά.'} <button>${cap('lb', 'Enter')}Πάσο από ${r.pass}</button></p>` : ''}${r.onward ? `<button class="onward">Επόμενος πελάτης<span>${r.onward}</span></button>` : ''}${r.sends ? `<button class="share">${kbd('P')}${SENDS[r.sends]}</button>` : ''}</section>`;
@@ -628,7 +634,7 @@ function rank(g, a, b, k) {
 }
 
 /** Why a tap on the paper leads nowhere, or ''. On 30 Dec 2026 a driver tapped a garage again and again: they had just paid for a pass, and took the map for broken. */
-export const lost = (guide) => (!bought.has.has('gps') ? `Διαδρομή βγάζει μόνο το GPS: ${PRICES.gps} €, στα γκαράζ` : bought.off ? 'Το GPS σας είναι σβηστό' : guide && !guide.free ? 'Το GPS πάει όπου θέλει ο πελάτης' : '');
+export const lost = (guide) => (!bought.has.has('gps') ? `Διαδρομή βγάζει μόνο το GPS: ${PRICES.gps} €, στα γκαράζ` : bought.off ? 'Το GPS σας είναι σβηστό' : guide?.call ? 'Το GPS πάει στον πελάτη που σας κάλεσε' : guide && !guide.free ? 'Το GPS πάει όπου θέλει ο πελάτης' : '');
 /** A fold-out paper map. It shows where the others are, and the two ends of a ride. Where you are it says only once, when a shift begins, and after that only roughly.
     from: { x, z, el }, mark: { x, z, el } where the passenger goes, here: { x, z, h } you, as long as the first page is open. */
 export class PaperMap {
@@ -857,7 +863,7 @@ export class PaperMap {
   }
   /** What the GPS has in mind, in pen: the way, and the pin that the driver has put there. */
   way(g, X, Z) {
-    const { guide } = this, line = guide.line(), pin = this.pinned || (guide.goal && { x: guide.goal.px, z: guide.goal.pz, el: guide.goal.street });
+    const { guide } = this, line = guide.line(), to = guide.call ?? guide.goal, pin = (!guide.call && this.pinned) || (to && { x: to.px, z: to.pz, el: to.street });
     g.strokeStyle = PEN;
     g.lineWidth = 4.5;
     g.globalAlpha = 0.8;
@@ -865,7 +871,7 @@ export class PaperMap {
     for (let i = 0; i < line.length; i += 2) g.lineTo(X(line[i]), Z(line[i + 1]));
     g.stroke();
     g.globalAlpha = 1;
-    if (!pin || !guide.free) return;
+    if (!pin || !(guide.free || guide.call)) return;
     const a = X(pin.x), b = Z(pin.z);
     g.beginPath(), g.moveTo(a, b), g.lineTo(a, b - 24), g.stroke();
     g.fillStyle = PEN;

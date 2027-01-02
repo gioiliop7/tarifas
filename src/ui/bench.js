@@ -1,6 +1,6 @@
 // What somebody does in the garage, without the page for it (garage.js): which cab they look at, what they try on, what it costs and whether they can pay. What they only try on is nowhere but in here, so whoever leaves has lost nothing.
 import { TUNES } from '../cab/drive.js';
-import { bought, called, DECOR, HORNS, NAMES, PRICES, RIGGED } from '../game/bought.js';
+import { APP, bought, called, DECOR, HORNS, NAMES, PRICES, RIGGED } from '../game/bought.js';
 import { carOf, CHOICE, FITS, fitOf, GIFT, SHOWN } from '../game/cars.js';
 import { DEAR } from '../game/check.js';
 import { FEE } from '../game/pos.js';
@@ -10,7 +10,7 @@ import { own as ours, wrong } from '../game/own.js';
 
 /** What is for every cab of theirs, and no matter of looks: it stays in bought.js, where the passengers and the sellers in the street put it too. So whoever has something from them has it here. All of it: [id, name, price, what it is good for]. */
 export const GOODS = {
-  works: { name: 'Συνεργείο', all: [['brakes', 'Φρένα', PRICES.brakes, 'Σταματάτε σε λιγότερα μέτρα.'], ['tyres', 'Λάστιχα βροχής', PRICES.tyres, 'Στη βροχή γλιστράτε λιγότερο.'], ['engine', 'Δυνατός κινητήρας', PRICES.engine, 'Τραβάει πιο γρήγορα και πιάνει μεγαλύτερη ταχύτητα, σε κάθε ταξί σας.'], ['gps', 'GPS', PRICES.gps, 'Σας δείχνει τον δρόμο, με πελάτη και χωρίς.'], ['pos', NAMES.pos, PRICES.pos, `Πληρώνουν και με κάρτα. Κρατάει ${Math.round(FEE * 100)}% σε κάθε τέτοια κούρσα.`], ['fan', NAMES.fan, PRICES.fan, 'Σιδερένιο, ψηλά στο παράθυρο του συνοδηγού. Βγαίνει από τα «Στολίδια».'], ['meter', NAMES.meter, PRICES.meter, `Γράφει ${Math.round((RIGGED - 1) * 100)}% παραπάνω. Αν το δουν σε μπλόκο, πρόστιμο ως ${DEAR} €.`]] },
+  works: { name: 'Συνεργείο', all: [['brakes', 'Φρένα', PRICES.brakes, 'Σταματάτε σε λιγότερα μέτρα.'], ['tyres', 'Λάστιχα βροχής', PRICES.tyres, 'Στη βροχή γλιστράτε λιγότερο.'], ['engine', 'Δυνατός κινητήρας', PRICES.engine, 'Τραβάει πιο γρήγορα και πιάνει μεγαλύτερη ταχύτητα, σε κάθε ταξί σας.'], ['gps', 'GPS', PRICES.gps, 'Σας δείχνει τον δρόμο, με πελάτη και χωρίς.'], ['pos', NAMES.pos, PRICES.pos, `Πληρώνουν και με κάρτα. Κρατάει ${Math.round(FEE * 100)}% σε κάθε τέτοια κούρσα.`], ['phone', NAMES.phone, PRICES.phone, `Σας καλούν πελάτες από το «${APP}» και πληρώνουν κάτι παραπάνω. Χρειάζεται και GPS.`], ['fan', NAMES.fan, PRICES.fan, 'Σιδερένιο, ψηλά στο παράθυρο του συνοδηγού. Βγαίνει από τα «Στολίδια».'], ['meter', NAMES.meter, PRICES.meter, `Γράφει ${Math.round((RIGGED - 1) * 100)}% παραπάνω. Αν το δουν σε μπλόκο, πρόστιμο ως ${DEAR} €.`]] },
   horn: { name: 'Κόρνα', all: Object.entries(HORNS).map(([id, name]) => [id, name, PRICES[id] || 0, 'Την ακούνε και οι άλλοι γύρω σας.']) },
 };
 export const TABS = [...(CHOICE ? [['car', 'Ταξί']] : []), ['works', GOODS.works.name], ['panel', 'Φανοποιός'], ...Object.entries(FITS).filter(([, { later }]) => !later).map(([kind, { name }]) => [kind, name]), ['horn', GOODS.horn.name], ['own', 'Δικό σας'], ['decor', 'Στολίδια']]; // the last one only for whoever has any

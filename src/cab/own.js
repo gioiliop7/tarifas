@@ -3,7 +3,7 @@ import { ROADS } from '#here';
 import { bought } from '../game/bought.js';
 import { garage } from '../game/garage.js';
 
-const SEEN = { tree: 'trinkets', magnet: 'trinkets', dog: 'trinkets', nuts: 'trinkets', potato: 'trinkets', scent: 'trinkets', pos: 'trinkets', leopard: 'dress', fringe: 'dress', doily: 'dress', lights: 'dress', fan: 'dress' }; // and which file has it
+const SEEN = { tree: 'trinkets', magnet: 'trinkets', dog: 'trinkets', nuts: 'trinkets', potato: 'trinkets', scent: 'trinkets', pos: 'trinkets', phone: 'trinkets', leopard: 'dress', fringe: 'dress', doily: 'dress', lights: 'dress', fan: 'dress' }; // and which file has it
 const AGAIN = 20e3; // milliseconds until it asks once more for what did not arrive
 const LONG = 30e3; // and for how long nothing else is fetched meanwhile: a connection can go silent for minutes, and an import() on it says nothing
 const TELL = 75e3; // after so long without what they have paid for a driver hears that a fresh page has it
@@ -22,12 +22,13 @@ export class Own {
     if (has.has('gps') && !this.gps) this.lacks('gps', playing);
     if (bought.smells && !this.pita) this.lacks('pita', playing);
     if (bought.sugary && !this.pie) this.lacks('pie', playing);
-    trinkets?.update(dt, car, has);
+    trinkets?.update(dt, car, has, !!this.g.fares?.calls?.ring);
     dress?.update(dt, car, has);
     this.upholster();
     if (bought.nails !== this.painted) this.lacks('nails');
     this.gps?.update(dt, has.has('gps'), playing);
     if (this.listed !== has.has('gps')) document.body.classList.toggle('gps', (this.listed = has.has('gps'))); // its key is in the list of keys
+    if (this.rung !== has.has('phone')) document.body.classList.toggle('phoned', (this.rung = has.has('phone')));
     this.pita?.update(dt, playing), this.pie?.update(dt, playing); // after the cabin and the other hand
     this.g.map.guide = this.gps?.ready && bought.guided ? this.gps.way : null; // a place on the map can be a destination now
   }

@@ -260,6 +260,10 @@ export class Sound {
   card() {
     [0, 0.16].forEach((at) => this.tone(2093, 0.1, 0.05, 'square', at));
   }
+  /** The phone rings: two short rises. */
+  phone() {
+    [0, 0.42].forEach((at) => [988, 1319, 1568].forEach((f, i) => this.tone(f, 0.11, 0.05, 'triangle', at + i * 0.1)));
+  }
   horn(on) {
     if (!this.ctx) return;
     if (on && !this.h) this.h = this.blow();

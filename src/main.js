@@ -749,6 +749,7 @@ hud.options.switches = () => {
     { name: 'Φωνές πελατών', key: 'K', now: () => !sound.mute, turn: voices },
     { name: 'Ραδιόφωνο', now: () => !!station?.st, turn: radioSwitch },
     { name: 'Ένταση ραδιοφώνου', key: '− +', least: 0, most: LOUDEST, there: () => !sound.fixedVolume, now: () => sound.volume, set: (v) => volume(0, v) },
+    fares.calls.has && { name: 'Κλήσεις στο κινητό', now: () => !bought.still, turn: () => fares.calls.turn() },
     FREE >= 0 && { name: 'Μόνο ελεύθερη μουσική, για streamers', now: () => sound.streams, turn: freely },
     extra && (extra.on || fares.done) && { name: 'Ασύρματος', key: 'L', now: () => extra.on, turn: () => (extra.turn(!extra.on), door.open && hud.card?.close(true)) }, // whoever has never had it on reads first who hears them, on the black screen
     extra?.knob,
@@ -846,6 +847,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyV') toggleWindow();
   if (e.code === 'KeyF') light();
   if (e.code === 'KeyJ') sip();
+  if (/^(Digit|Numpad)3$/.test(e.code)) pressPhone();
   if (/^(Digit|Numpad)4$/.test(e.code)) hud.toast(WAY, 6);
   if (/^(Digit|Numpad)5$/.test(e.code)) moutza?.ask(); // one for each finger
   if (e.code === 'KeyG') pressGps();
@@ -884,10 +886,12 @@ const onIt = (it, { clientX, clientY }, more = 0) => {
   const { left, top, width, height } = canvas.getBoundingClientRect();
   return it.at((((clientX - left) / width) * 2 - 1) * turn(), 1 - ((clientY - top) / height) * 2, [(more * 2) / width, (more * 2) / height]);
 };
-const onGps = (e, more) => onIt(own.gps, e, more), onLights = (e, more) => onIt(own.dress, e, STRIP[more ? 1 : 0]);
+const onGps = (e, more) => onIt(own.gps, e, more), onPhone = (e, more) => onIt(own.trinkets, e, more), onLights = (e, more) => onIt(own.dress, e, STRIP[more ? 1 : 0]);
 /** The driver's window goes down and up with a finger on it, but not where the thumb steers. A mouse turns the head there, and has a key. */
 const onPane = (e) => e.pointerType !== 'mouse' && onIt(smoke, e);
-const presses = (e, more) => (onGps(e, more) ? (pressGps(), true) : onLights(e, more) && own.dim());
+const presses = (e, more) => (onGps(e, more) ? (pressGps(), true) : onPhone(e, more) ? pressPhone() : onLights(e, more) && own.dim());
+const pressPhone = () => fares.calls.press();
+(hud.onPhone = pressPhone), (hud.onCalls = () => fares.calls.turn());
 const pressGps = () => own.press() && (tips.used('gps'), canvas.title && over(true));
 const over = (on, strip) => {
   const title = on ? `${bought.off ? 'Άνοιγμα' : 'Σβήσιμο'} (${keyFor('G')})` : '', hand = on || strip ? 'pointer' : '';
@@ -907,7 +911,7 @@ canvas.addEventListener('pointerup', (e) => {
   drag = null;
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (e.pointerType === 'mouse' && !drag) over(!gaze.free && onGps(e), !gaze.free && onLights(e));
+  if (e.pointerType === 'mouse' && !drag) over(!gaze.free && onGps(e), !gaze.free && (onLights(e) || onPhone(e)));
   // iPhones with iOS 16 do not say how far a finger has moved, and a head that turns by an unknown angle sees black for good
   const dx = e.movementX ?? (drag ? e.clientX - drag.x : 0), dy = e.movementY ?? (drag ? e.clientY - drag.y : 0);
   if (drag) (drag.x = e.clientX), (drag.y = e.clientY);

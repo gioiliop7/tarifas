@@ -1,5 +1,6 @@
 // What lies over the pictures of a film: the words, the address of the game, the map with the way, the receipt and the yellow card at the end. Everything is painted once and then only laid on top.
 // Sizes are those of a picture 1080 across. What must be read stays clear of what TikTok puts there: 130 at the top, 370 at the bottom, 140 on the right.
+import { APP } from '../game/bought.js';
 import { SWAP } from '../game/remarks.js';
 import { GAME, euro } from '../ui/bits.js';
 import { PAPER, Route } from './route.js';
@@ -81,7 +82,7 @@ export class Paint {
     });
   }
   receipt(r) {
-    const rows = [['Κούρσα', euro(r.fare)], r.tip && ['Τιπ', euro(r.tip)], r.proper && ['Χωρίς πεζοδρόμια', euro(r.proper)], r.extra && ['Παζάρι', euro(r.extra)], r.story?.sum && [`Κουβέντα ×${r.story.times.toFixed(1).replace('.', ',')}`, euro(r.story.sum)], r.short && [r.lied ? '«Χάλασε το μηχάνημα»' : 'Χωρίς POS', '−' + euro(r.short)], r.fee && ['Προμήθεια POS', '−' + euro(r.fee)], r.worn && ['Χτυπημένο ταξί', '−' + euro(r.worn)], r.cut && ['Ρωτήσατε', '−' + euro(r.cut)], r.bumps && ['Τρακαρίσματα', '−' + euro(r.bumps)], r.half && ['Οι οδηγίες', '−' + euro(r.half)], r.swap && [SWAP.what, '−' + euro(r.swap)]].filter(Boolean);
+    const rows = [['Κούρσα', euro(r.fare)], r.tip && ['Τιπ', euro(r.tip)], r.proper && ['Χωρίς πεζοδρόμια', euro(r.proper)], r.extra && ['Παζάρι', euro(r.extra)], r.app && [`Κλήση ${APP}`, euro(r.app)], r.story?.sum && [`Κουβέντα ×${r.story.times.toFixed(1).replace('.', ',')}`, euro(r.story.sum)], r.short && [r.lied ? '«Χάλασε το μηχάνημα»' : 'Χωρίς POS', '−' + euro(r.short)], r.fee && ['Προμήθεια POS', '−' + euro(r.fee)], r.worn && ['Χτυπημένο ταξί', '−' + euro(r.worn)], r.cut && ['Ρωτήσατε', '−' + euro(r.cut)], r.bumps && ['Τρακαρίσματα', '−' + euro(r.bumps)], r.half && ['Οι οδηγίες', '−' + euro(r.half)], r.swap && [SWAP.what, '−' + euro(r.swap)]].filter(Boolean);
     const says = r.story?.el ? [r.story.el, r.story.remark] : [r.remark], W = 640, L = 44;
     let high = 0;
     const draw = (g) => {
@@ -95,7 +96,7 @@ export class Paint {
       rule((y += 30));
       y += 4;
       for (const r of rows) row(r, (y += 48));
-      g.font = `700 38px ${PRINT}`, row(['ΣΥΝΟΛΟ', euro(r.fare + r.tip + (r.proper || 0) + (r.extra || 0) + (r.story?.sum || 0) - (r.worn || 0) - r.cut - (r.bumps || 0) - r.half - (r.swap || 0) - (r.fee || 0) - (r.short || 0))], (y += 58));
+      g.font = `700 38px ${PRINT}`, row(['ΣΥΝΟΛΟ', euro(r.fare + r.tip + (r.proper || 0) + (r.extra || 0) + (r.app || 0) + (r.story?.sum || 0) - (r.worn || 0) - r.cut - (r.bumps || 0) - r.half - (r.swap || 0) - (r.fee || 0) - (r.short || 0))], (y += 58));
       g.font = `400 31px ${PRINT}`;
       if (r.swap) for (const seen of SWAP.seen) row(seen, (y += 44));
       g.fillStyle = '#a87400', (g.font = `400 46px ${TEXT}`), middle('★'.repeat(Math.floor(r.stars)) + (r.stars % 1 ? '½' : ''), (y += 68));
