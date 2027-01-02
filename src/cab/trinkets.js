@@ -253,7 +253,8 @@ function phone() {
   const dark = stuff({ color: 0x15171a, roughness: 0.4 }), face = stuff({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.18, roughness: 0.25 });
   mesh(rbox(w, h, deep, 0.004).translate(0, h / 2 + 0.012, 0), dark, all);
   mesh(panel(w - 0.006, h - 0.006, 0.006).translate(0, h / 2 + 0.012, deep / 2 + 0.0004), face, all, false);
-  mesh(rbox(w * 0.7, 0.016, 0.022, 0.004).translate(0, 0.008, 0), dark, all); // what it stands in
+  mesh(rbox(w * 0.7, 0.016, 0.022, 0.004).translate(0, 0.008, 0), dark, all); // what it stands in, on an arm: the icon stays in sight below it
+  mesh(rbox(0.012, 0.09, 0.008, 0.002).translate(0, -0.04, -0.004), dark, all);
   all.userData.face = face;
   return all;
 }
@@ -273,7 +274,7 @@ const PLACE = {
   scent: { at: [0.725, 0.903, 0.235], turn: 0.4, up: OVER }, // there as well
   aside: { at: [0.735, 0.903, 0.45], turn: 0.55, up: OVER }, // with one of those two there
   pos: { at: [0.715, 0.9, 0.36], turn: 0.5, lean: 0.3, up: { at: [0.73, 0.965, -0.06], turn: 0.2, lean: 0.1 } }, // to the right of the dog, where a passenger in front or behind can reach it
-  phone: { at: [0.7, 0.905, 0.135], turn: 0.42, lean: 0.22, up: { at: [0.75, 0.975, 0.045], turn: 0.25, lean: 0.1 } }, // between the taximeter and the dog, where the driver reaches it
+  phone: { at: [0.765, 0.955, 0.14], turn: 0.42, lean: 0.12, up: { at: [0.75, 0.975, 0.045], turn: 0.25, lean: 0.1 } }, // over the icon, between the taximeter and the dog
   last: { ...OVER, up: { at: [0.725, 0.903, 0.235], turn: 0.4 } }, // and with both, as further right one would have to look for it. On a phone the potato is up there already
 };
 
